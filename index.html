@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<title>Duelo Velho Oeste</title>
+<style>
+ body{background:#1a1a1a;color:#fff;font-family:Arial;text-align:center;margin:0;padding:0;} 
+ .arena{margin-top:40px;position:relative;width:100%;height:300px;} 
+ .stick{width:120px;position:absolute;bottom:0;font-size:80px;} 
+ #p1{left:10%;} 
+ #p2{right:10%;transform:scaleX(-1);} 
+ .gun{font-size:50px;display:block;margin-top:-20px;} 
+ #signal{width:40px;height:40px;border-radius:50%;background:red;margin:20px auto;} 
+ button, select{padding:12px 20px;font-size:18px;margin-top:20px;cursor:pointer;} 
+ #msg{margin-top:20px;font-size:24px;font-weight:bold;} 
+</style>
+</head>
+<body>
+<h1>Duelo do Velho Oeste</h1>
+<div id="signal"></div>
+
+<select id="nivel">
+  <option value="facil">Fácil</option>
+  <option value="medio" selected>Médio</option>
+  <option value="dificil">Difícil</option>
+</select>
+<br>
+<button onclick="startGame()">Iniciar Duelo</button>
+<div id="msg"></div>
+
+<div class="arena">
+  <div id="p1" class="stick">🤠<span class="gun">🔫</span></div>
+  <div id="p2" class="stick">🤠<span class="gun">🔫</span></div>
+</div>
+
+<script>
+ let gameActive = false;
+ let canShoot = false;
+ let botTime = 0;
+
+ function startGame(){
+   document.getElementById("msg").textContent = "Aguardando...";
+   canShoot = false;
+   gameActive = true;
+   document.getElementById("signal").style.background = "red";
+
+   const nivel = document.getElementById("nivel").value;
+
+   const wait = Math.random() < 0.5 ? 5000 : 6000;
+
+   if(nivel === "facil"){
+     botTime = Math.random()*400 + 450; // 450–850 ms (mais lento)
+   } else if(nivel === "medio"){
+     botTime = Math.random()*250 + 250; // 250–500 ms
+   } else if(nivel === "dificil"){
+     botTime = Math.random()*150 + 120; // 120–270 ms (muito rápido)
+   }
+
+   setTimeout(() => {
+     if(!gameActive) return;
+     canShoot = true;
+     document.getElementById("signal").style.background = "green";
+     document.getElementById("msg").textContent = "ATIRE! (Aperte espaço)";
+
+     setTimeout(() => {
+       if(gameActive){
+         endGame("O BOT atirou primeiro! Você perdeu.");
+       }
+     }, botTime);
+
+   }, wait);
+ }
+
+ document.addEventListener("keydown", (e) => {
+   if(e.code === "Space" && gameActive){
+     if(!canShoot){
+       endGame("Você atirou cedo demais! Derrota.");
+     } else {
+       endGame("VOCÊ VENCEU! Atirou antes do bot.");
+     }
+   }
+ });
+
+ function endGame(text){
+   gameActive = false;
+   canShoot = false;
+   document.getElementById("msg").textContent = text;
+   document.getElementById("signal").style.background = "red";
+ }
+</script>
+</body>
+</html>
